@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸Japanese Typing Master🌸</title>
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* オレンジ・ベージュ・ブラウンで統一した「温かい」配色 */
+            --bg: #fffbf5;          /* 非常に淡いベージュ（背景） */
+            --card: #ffffff;
+            --primary: #5a4033;     /* 深みのあるコーヒーブラウン（文字） */
+            --accent: #ff8a65;      /* 落ち着いたコーラルオレンジ（ふりがな） */
+            --success: #ffb74d;     /* 柔らかなオレンジ（メインボタン） */
+            --success-dark: #f5a623; 
+            --border: #ffe0b2;      /* 薄いオレンジの枠線 */
+            --info-bg: #fff3e0;     /* 漢字エリア：淡いオレンジベージュ */
+            --disabled: #fdfdfd;    
+            --btn-hover: #ffcc80;
+            --text-muted: #a1887f;  
+            --tag-bg: #ffecb3;      /* カテゴリタグ：ミルキーなイエローオレンジ */
+        }
+
+        * { font-family: 'BIZ UDPGothic', sans-serif; box-sizing: border-box; }
+        body { background-color: var(--bg); margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; color: var(--primary); }
+        
+        .card { 
+            background: var(--card); width: 95%; max-width: 480px; border-radius: 28px; 
+            padding: 28px; box-shadow: 0 10px 30px rgba(255, 183, 77, 0.1); 
+            text-align: center; border: 3px solid var(--border); margin-bottom: 20px; 
+        }
+
+        .header-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        
+        select { 
+            padding: 12px; border-radius: 12px; border: 2.5px solid var(--border); 
+            font-size: 0.9rem; font-weight: bold; color: var(--primary); 
+            background: #fff; outline: none; cursor: pointer; transition: 0.2s;
+        }
+        select:focus { border-color: var(--success); }
+
+        .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; align-items: center; }
+        
+        .hint-box { 
+            background: #fff; padding: 8px; border-radius: 10px; 
+            border: 2px solid var(--border); font-size: 0.75rem; font-weight: bold; 
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        
+        #skip-btn { 
+            background: #fff8e1; color: var(--text-muted); border: 2px solid var(--border); padding: 8px; 
+            border-radius: 10px; cursor: pointer; font-size: 0.75rem; font-weight: bold;
+        }
+
+        #reading { font-size: 3.5rem; font-weight: 800; color: #4e342e; margin: 10px 0; line-height: 1.2; letter-spacing: -0.01em; }
+        #english { font-size: 1.2rem; color: var(--text-muted); font-weight: 600; margin-bottom: 15px; }
+
+        .info-item { 
+            background: var(--info-bg); padding: 18px; border-radius: 20px; 
+            border: 2px solid #ffeccf; margin-bottom: 20px; 
+        }
+
+        ruby { font-size: 1.5rem; font-weight: bold; }
+        rt { font-size: 0.55em; color: var(--accent); font-weight: bold; }
+
+        .input-main { 
+            width: 100%; padding: 18px; font-size: 2rem; 
+            border: 3px solid var(--border); border-radius: 18px; 
+            text-align: center; outline: none; background: #fff; color: #4e342e; transition: 0.2s;
+        }
+        .input-main:focus { border-color: var(--success); box-shadow: 0 0 10px rgba(255, 183, 77, 0.2); }
+
+        #main-btn { 
+            background-color: var(--success); width: 100%; font-size: 1.3rem; 
+            margin-top: 15px; color: white; border: none; padding: 20px; 
+            border-radius: 18px; cursor: pointer; font-weight: 800;
+            box-shadow: 0 5px 0 var(--success-dark); transition: all 0.1s;
+        }
+        #main-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--success-dark); }
+
+        #category-tag { 
+            display: inline-block; padding: 6px 20px; border-radius: 50px; 
+            font-size: 0.8rem; font-weight: 900; color: #d87d4a; margin-bottom: 12px; 
+            background-color: var(--tag-bg); border: 1.5px solid #ffd54f;
+        }
+
+        .instructions { 
+            width: 95%; max-width: 480px; background: #fff; 
+            padding: 24px; border-radius: 24px; text-align: left; 
+            font-size: 0.9rem; color: var(--text-muted); line-height: 1.8;
+            border: 3px solid var(--border);
+        }
+        .key-badge { background: #fff9f0; color: var(--primary); padding: 3px 10px; border-radius: 8px; font-size: 0.8rem; border: 1.5px solid var(--border); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header-grid">
+        <select id="category" onchange="nextQuestion()">
+            <option value="all">All Lessons</option>
+            <optgroup label="Verbs">
+                <option value="v_g1">Verbs G1 (U)</option>
+                <option value="v_g2">Verbs G2 (Ru)</option>
+                <option value="v_g3">Verbs G3 (Irr)</option>
+            </optgroup>
+            <optgroup label="Adjectives">
+                <option value="i_adj">i-Adjectives</option>
+                <option value="na_adj">na-Adjectives</option>
+            </optgroup>
+            <option value="nouns">Nouns</option>
+            <option value="conversations">Conversations</option>
+        </select>
+        <select id="form-select" onchange="nextQuestion()">
+            <option value="masu">Masu-form</option>
+            <option value="te">Te-form</option>
+        </select>
+    </div>
+
+    <div class="controls">
+        <div class="hint-box">
+            <input type="checkbox" id="hint-toggle" onchange="updateHintDisplay()" checked>
+            <label for="hint-toggle" style="cursor:pointer">HINT</label>
+        </div>
+        <button id="skip-btn" onclick="nextQuestion()">SKIP</button>
+        <div style="font-size:1rem; font-weight:bold; text-align:right;">Score: <span id="score" style="color:var(--success-dark)">0</span></div>
+    </div>
+
+    <div id="category-tag">CATEGORY</div>
+    <div id="reading">---</div>
+    <div id="english">---</div>
+
+    <div class="info-item"><div id="kanji-area"></div></div>
+
+    <input id="answer" class="input-main" placeholder="Start typing..." autocomplete="off" spellcheck="false">
+    <div id="mode-guide" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 12px; font-weight: bold;"></div>
+    <div id="msg-display" style="min-height:1.8rem; margin-top:10px; font-weight:bold; font-size:1.2rem;"></div>
+    
+    <button id="main-btn" onclick="handleButtonClick()">CHECK (Enter)</button>
+</div>
+
+<div class="instructions">
+    <h3 style="margin: 0 0 15px 0; font-size: 1.1rem; color: var(--primary); display: flex; align-items: center; gap: 10px;">
+        <span>🍯</span> Practice Guide
+    </h3>
+    <ul style="padding-left: 0; margin: 0; list-style-type: none;">
+        <li style="margin-bottom: 10px;">✨ Type the <b>Romaji</b> to answer.</li>
+        <li style="margin-bottom: 10px;"><span class="key-badge">Enter</span> : Next question</li>
+        <li style="margin-bottom: 10px;"><span class="key-badge">Esc</span> : Skip word</li>
+        <li style="color:var(--primary); font-weight: bold; margin-top: 15px; padding: 12px; background: #fffdf5; border-radius: 12px; border: 2px dashed var(--border); display: block;">
+            💡 Verb forms can be changed in the menu!
+        </li>
+    </ul>
+</div>
+
+<script>
+// --- Data Logic (変更なし) ---
+const i_adjectives = [{j:"<ruby>大<rt>おお</rt></ruby>きい", r:"おおきい", ro:"ookii", e:"big", cat:"i-adj"},{j:"<ruby>小<rt>ちい</rt></ruby>さい", r:"ちいさい", ro:"chiisai", e:"small", cat:"i-adj"},{j:"<ruby>高<rt>たか</rt></ruby>い", r:"たかい", ro:"takai", e:"expensive / tall", cat:"i-adj"},{j:"<ruby>安<rt>やす</rt></ruby>い", r:"やすい", ro:"yasui", e:"cheap", cat:"i-adj"},{j:"<ruby>可愛<rt>かわい</rt></ruby>い", r:"かわいい", ro:"kawaii", e:"cute", cat:"i-adj"},{j:"<ruby>新<rt>あたら</rt></ruby>しい", r:"あたらしい", ro:"atarashii", e:"new", cat:"i-adj"},{j:"<ruby>古<rt>ふる</rt></ruby>い", r:"ふるい", ro:"furui", e:"old", cat:"i-adj"},{j:"<ruby>良<rt>よ</rt></ruby>い", r:"よい", ro:"yoi", e:"good", cat:"i-adj"},{j:"<ruby>悪<rt>わる</rt></ruby>い", r:"わるい", ro:"warui", e:"bad", cat:"i-adj"},{j:"<ruby>美味<rt>おい</rt></ruby>しい", r:"おいしい", ro:"oishii", e:"delicious", cat:"i-adj"},{j:"<ruby>楽<rt>たの</rt></ruby>しい", r:"たのしい", ro:"tanoshii", e:"fun", cat:"i-adj"},{j:"<ruby>難<rt>むずか</rt></ruby>しい", r:"むずかしい", ro:"muzukashii", e:"difficult", cat:"i-adj"},{j:"<ruby>易<rt>やさ</rt></ruby>しい", r:"やさしい", ro:"yasashii", e:"easy", cat:"i-adj"},{j:"<ruby>暑<rt>あつ</rt></ruby>い", r:"あつい", ro:"atsui", e:"hot", cat:"i-adj"},{j:"<ruby>寒<rt>さむ</rt></ruby>い", r:"さむい", ro:"samui", e:"cold", cat:"i-adj"},{j:"<ruby>忙<rt>いそが</rt></ruby>しい", r:"いそがしい", ro:"isogashii", e:"busy", cat:"i-adj"}];
+const na_adjectives = [{j:"<ruby>静<rt>しず</rt></ruby>かな", r:"しずかな", ro:"shizukana", e:"quiet", cat:"na-adj"},{j:"<ruby>賑<rt>にぎ</rt></ruby>やかな", r:"にぎやかな", ro:"nigiyakana", e:"lively", cat:"na-adj"},{j:"<ruby>綺麗<rt>きれい</rt></ruby>な", r:"きれいな", ro:"kireina", e:"beautiful/clean", cat:"na-adj"},{j:"<ruby>有名<rt>ゆうめい</rt></ruby>な", r:"ゆうめいな", ro:"yuumeina", e:"famous", cat:"na-adj"},{j:"<ruby>便利<rt>べんり</rt></ruby>な", r:"べんりな", ro:"benrina", e:"convenient", cat:"na-adj"},{j:"<ruby>不便<rt>ふべん</rt></ruby>な", r:"ふべんな", ro:"fubenna", e:"inconvenient", cat:"na-adj"},{j:"<ruby>元気<rt>げんき</rt></ruby>な", r:"げんきな", ro:"genkina", e:"healthy", cat:"na-adj"},{j:"<ruby>親切<rt>しんせつ</rt></ruby>な", r:"しんせつな", ro:"shinsetsuna", e:"kind", cat:"na-adj"},{j:"<ruby>簡単<rt>かんたん</rt></ruby>な", r:"かんたんな", ro:"kantanna", e:"simple", cat:"na-adj"},{j:"<ruby>複雑<rt>ふくざつ</rt></ruby>な", r:"ふくざつな", ro:"fukuzatsuna", e:"complicated", cat:"na-adj"},{j:"<ruby>丁寧<rt>ていねい</rt></ruby>な", r:"ていねいな", ro:"teineina", e:"polite", cat:"na-adj"},{j:"<ruby>素敵<rt>すてき</rt></ruby>な", r:"すてきな", ro:"sutekina", e:"wonderful", cat:"na-adj"},{j:"<ruby>大切<rt>たいせつ</rt></ruby>な", r:"たいせつな", ro:"taisetsuna", e:"important", cat:"na-adj"},{j:"<ruby>暇<rt>ひま</rt></ruby>な", r:"ひまな", ro:"himana", e:"free time", cat:"na-adj"},{j:"<ruby>好<rt>す</rt></ruby>きな", r:"すきな", ro:"sukina", e:"like", cat:"na-adj"}];
+const verbs = [{j:"<ruby>行<rt>い</rt></ruby>く", r:"いきます", te:"いって", ro:"ikimasu", tero:"itte", e:"to go", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>食<rt>た</rt></ruby>べる", r:"たべます", te:"たべて", ro:"tabemasu", tero:"tabete", e:"to eat", cat:"Verb", g:"G2 (Ru-verb)"},{j:"<ruby>飲<rt>の</rt></ruby>む", r:"のみます", te:"のんで", ro:"nomimasu", tero:"nonde", e:"to drink", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>見<rt>み</rt></ruby>る", r:"みます", te:"みて", ro:"mimasu", tero:"mite", e:"to see", cat:"Verb", g:"G2 (Ru-verb)"},{j:"<ruby>聞<rt>き</rt></ruby>く", r:"ききます", te:"きいて", ro:"kikimasu", tero:"kiite", e:"to listen", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>話<rt>はな</rt></ruby>す", r:"はなします", te:"はなして", ro:"hanashimasu", tero:"hanashite", e:"to speak", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>読<rt>よ</rt></ruby>む", r:"よみます", te:"よんで", ro:"yomimasu", tero:"yonde", e:"to read", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>書<rt>か</rt></ruby>く", r:"かきます", te:"かいて", ro:"kakimasu", tero:"kakite", e:"to write", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>買<rt>か</rt></ruby>う", r:"かいます", te:"かって", ro:"kaimasu", tero:"katte", e:"to buy", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>売<rt>う</rt></ruby>る", r:"うります", te:"うって", ro:"urimasu", tero:"utte", e:"to sell", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>来<rt>く</rt></ruby>る", r:"きます", te:"きて", ro:"kimasu", tero:"kite", e:"to come", cat:"Verb", g:"G3 (Irregular)"},{j:"<ruby>帰<rt>かえ</rt></ruby>る", r:"かえります", te:"かえって", ro:"kaerimasu", tero:"kaette", e:"to return", cat:"Verb", g:"G1 (U-verb) *Ex"},{j:"する", r:"します", te:"して", ro:"shimasu", tero:"shite", e:"to do", cat:"Verb", g:"G3 (Irregular)"},{j:"<ruby>勉強<rt>べんきょう</rt></ruby>する", r:"べんきょうします", te:"べんきょうして", ro:"benkyoushimasu", tero:"benkyoushite", e:"to study", cat:"Verb", g:"G3 (Irregular)"},{j:"<ruby>会<rt>あ</rt></ruby>う", r:"あいます", te:"あって", ro:"aimasu", tero:"atte", e:"to meet", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>待<rt>ま</rt></ruby>つ", r:"まちます", te:"まって", ro:"machimasu", tero:"matte", e:"to wait", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>泳<rt>およ</rt></ruby>ぐ", r:"およぎます", te:"およいで", ro:"oyogimasu", tero:"oyoide", e:"to swim", cat:"Verb", g:"G1 (U-verb)"},{j:"<ruby>寝<rt>ね</rt></ruby>る", r:"ねます", te:"ねて", ro:"nemasu", tero:"nete", e:"to sleep", cat:"Verb", g:"G2 (Ru-verb)"},{j:"<ruby>起<rt>お</rt></ruby>きる", r:"おきます", te:"おきて", ro:"okimasu", tero:"okite", e:"to get up", cat:"Verb", g:"G2 (Ru-verb)"}];
+const nouns = [{j:"<ruby>入口<rt>いりぐち</rt></ruby>", r:"いりぐち", ro:"iriguchi", e:"entrance", cat:"Noun"},{j:"<ruby>出口<rt>でぐち</rt></ruby>", r:"でぐち", ro:"deguchi", e:"exit", cat:"Noun"},{j:"<ruby>無料<rt>むりょう</rt></ruby>", r:"むりょう", ro:"muryou", e:"free of charge", cat:"Noun"},{j:"サービス", r:"さーびす", ro:"sa-bisu", e:"service", cat:"Noun"},{j:"<ruby>充電器<rt>じゅうでんき</rt></ruby>", r:"じゅうでんき", ro:"juudenki", e:"charger", cat:"Noun"},{j:"レストラン", r:"れすとらん", ro:"resutoran", e:"restaurant", cat:"Noun"},{j:"<ruby>空港<rt>くうこう</rt></ruby>", r:"くうこう", ro:"kuukou", e:"airport", cat:"Noun"},{j:"<ruby>駅<rt>えき</rt></ruby>", r:"えき", ro:"eki", e:"station", cat:"Noun"},{j:"<ruby>切符<rt>きっぷ</rt></ruby>", r:"きっぷ", ro:"kippu", e:"ticket", cat:"Noun"},{j:"ホテル", r:"ほてる", ro:"hoteru", e:"hotel", cat:"Noun"},{j:"<ruby>予約<rt>よやく</rt></ruby>", r:"よやく", ro:"yoyaku", e:"reservation", cat:"Noun"},{j:"お<ruby>土産<rt>みやげ</rt></ruby>", r:"おみやげ", ro:"omiyage", e:"souvenir", cat:"Noun"},{j:"お<ruby>金<rt>かね</rt></ruby>", r:"おかね", ro:"okane", e:"money", cat:"Noun"},{j:"パスポート", r:"パスポート", ro:"pasupo-to", e:"passport", cat:"Noun"},{j:"<ruby>荷物<rt>にもつ</rt></ruby>", r:"にもつ", ro:"nimotsu", e:"luggage", cat:"Noun"},{j:"トイレ", r:"トイレ", ro:"toire", e:"toilet", cat:"Noun"},{j:"<ruby>地図<rt>ちず</rt></ruby>", r:"ちず", ro:"chizu", e:"map", cat:"Noun"},{j:"<ruby>観光<rt>かんこう</rt></ruby>", r:"かんこう", ro:"kankou", e:"sightseeing", cat:"Noun"},{j:"<ruby>交番<rt>こうばん</rt></ruby>", r:"こうばん", ro:"kouban", e:"police box", cat:"Noun"},{j:"<ruby>薬<rt>くすり</rt></ruby>", r:"くすり", ro:"kusuri", e:"medicine", cat:"Noun"}];
+const conversations = [{j:"おはよう", r:"おはよう", ro:"ohayou", e:"Good morning", cat:"Conv"},{j:"こんにちは", r:"こんにちは", ro:"konnichiwa", e:"Good afternoon", cat:"Conv"},{j:"こんばんは", r:"こんばんは", ro:"konbanwa", e:"Good evening", cat:"Conv"},{j:"おやすみ", r:"おやすみ", ro:"oyasumi", e:"Good night", cat:"Conv"},{j:"ありがとう", r:"ありがとう", ro:"arigatou", e:"Thank you(Cas)", cat:"Conv"},{j:"ありがとうございます", r:"ありがとうございます", ro:"arigatougozaimasu", e:"Thank you(Pol)", cat:"Conv"},{j:"すみません", r:"すみません", ro:"sumimasen", e:"Excuse me", cat:"Conv"},{j:"これをください", r:"これをください", ro:"korewokudasai", e:"This, please", cat:"Shop"},{j:"ふくろをください", r:"ふくろをください", ro:"fukurowokudasai", e:"Bag, please", cat:"Shop"},{j:"テイクアウトで", r:"ていくあうとで", ro:"teikuautode", e:"Take out", cat:"Order"},{j:"<ruby>店内<rt>てんない</rt></ruby>で<ruby>食<rt>た</rt></ruby>べます", r:"てんないでたべます", ro:"tennaidetabemasu", e:"Eat-in", cat:"Order"},{j:"いくらですか？", r:"いくらですか", ro:"ikuradesuka", e:"How much?", cat:"Shop"},{j:"<ruby>現金<rt>げんきん</rt></ruby>でお<ruby>願<rt>ねが</rt></ruby>いします", r:"げんきんでおねがいします", ro:"genkindeonegaishimasu", e:"Cash, please", cat:"Pay"},{j:"〜はどこですか？", r:"はどこですか", ro:"hadokodesuka", e:"Where is ~?", cat:"Dir"}];
+
+let current; let score = 0; let isCorrect = false;
+
+function nextQuestion() {
+    const cat = document.getElementById("category").value;
+    const formSelect = document.getElementById("form-select");
+    const guide = document.getElementById("mode-guide");
+    let list;
+
+    if(cat.startsWith("v_") || cat === "all") {
+        formSelect.disabled = false;
+        guide.innerHTML = "🔓 Verb Mode: Form selection active";
+    } else {
+        formSelect.disabled = true;
+        guide.innerHTML = "🔒 Standard Mode: No conjugation";
+    }
+
+    if(cat === "all") list = [...nouns, ...i_adjectives, ...na_adjectives, ...verbs, ...conversations];
+    else if(cat === "v_g1") list = verbs.filter(v => v.g.includes("G1"));
+    else if(cat === "v_g2") list = verbs.filter(v => v.g.includes("G2"));
+    else if(cat === "v_g3") list = verbs.filter(v => v.g.includes("G3"));
+    else if(cat === "i_adj") list = i_adjectives;
+    else if(cat === "na_adj") list = na_adjectives;
+    else if(cat === "nouns") list = nouns;
+    else list = conversations;
+
+    current = list[Math.floor(Math.random() * list.length)];
+    isCorrect = false;
+    
+    const tag = document.getElementById("category-tag");
+    tag.textContent = current.cat.toUpperCase();
+    
+    const form = formSelect.value;
+    document.getElementById("reading").textContent = (current.cat === "Verb" && form === "te") ? current.te : current.r;
+    document.getElementById("english").textContent = current.e;
+    
+    let infoHtml = `<span>${current.j}</span>`;
+    if(current.g) infoHtml += `<br><span style="color:var(--text-muted); font-size:0.85rem; font-weight:bold;">[ ${current.g} ]</span>`;
+    document.getElementById("kanji-area").innerHTML = infoHtml;
+    
+    const input = document.getElementById("answer");
+    input.value = ""; input.disabled = false; input.focus();
+    document.getElementById("msg-display").innerHTML = "";
+    updateHintDisplay();
+    document.getElementById("main-btn").textContent = "CHECK (Enter)";
+    document.getElementById("main-btn").style.backgroundColor = "var(--success)";
+}
+
+function handleButtonClick() {
+    const form = document.getElementById("form-select").value;
+    const input = document.getElementById("answer");
+    const target = (current.cat === "Verb" && form === "te") ? current.tero : current.ro;
+    if (!isCorrect) {
+        if (input.value.trim().toLowerCase() === target) {
+            score++; document.getElementById("score").textContent = score;
+            isCorrect = true; input.disabled = true;
+            document.getElementById("main-btn").textContent = "NEXT (Enter)";
+            document.getElementById("main-btn").style.backgroundColor = "#c4a484";
+            document.getElementById("msg-display").innerHTML = `<span style="color:#8d6e63">✨ Perfect!</span>`;
+        } else {
+            document.getElementById("msg-display").innerHTML = `<span style="color:#ff8a65">Try: ${target}</span>`;
+        }
+    } else { document.getElementById("msg-display").innerHTML = ""; nextQuestion(); }
+}
+
+function updateHintDisplay() {
+    const isHintOn = document.getElementById("hint-toggle").checked;
+    const form = document.getElementById("form-select").value;
+    const target = (current.cat === "Verb" && form === "te") ? current.tero : current.ro;
+    if (!isCorrect) document.getElementById("msg-display").innerHTML = isHintOn ? `<span style="color:#d7ccc8">${target}</span>` : "";
+}
+
+document.addEventListener("keydown", (e) => { 
+    if (e.key === "Enter") handleButtonClick(); 
+    else if (e.key === "Escape") nextQuestion();
+});
+window.onload = nextQuestion;
+</script>
+</body>
+</html>
